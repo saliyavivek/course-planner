@@ -1,0 +1,77 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RequirementType {
+  CORE
+  ELECTIVE
+}
+
+model Program {
+  id   String @id @default(cuid())
+  code String @unique
+  name String
+
+  courses ProgramCourse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id          String  @id @default(cuid())
+  code        String  @unique
+  name        String
+  description String?
+  credits     Int
+
+  // FK
+  disciplineId String
+  discipline   Discipline @relation(fields: [disciplineId], references: [id])
+
+  // JSON prereq structure
+  prereq Json?
+
+  programs ProgramCourse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Discipline {
+  id   String @id @default(cuid())
+  code String @unique
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  courses   Course[]
+}
+
+model ProgramCourse {
+  id String @id @default(cuid())
+
+  // FK -> Program
+  programId String
+  program   Program @relation(fields: [programId], references: [id])
+
+  // FK -> Course
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id])
+
+  requirement RequirementType
+
+  createdAt DateTime @default(now())
+
+  // Prevent duplicate mapping
+  @@unique([programId, courseId])
+}
